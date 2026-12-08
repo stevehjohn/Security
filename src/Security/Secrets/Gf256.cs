@@ -15,11 +15,8 @@ public class Gf256 : IGf256
     {
         var polynomial = new byte[degree + 1];
 
-        do
-        {
-            _rng.GetBytes(polynomial);
-        } while (Degree(polynomial) != degree);
-
+        _rng.GetBytes(polynomial);
+        
         polynomial[0] = input;
 
         return polynomial;

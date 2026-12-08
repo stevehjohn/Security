@@ -83,7 +83,7 @@ public class ShamirSecretShare : IShamirSecretShare
 
             for (var j = 0; j < partCount; j++)
             {
-                points[j] = new byte[length];
+                points[j] = new byte[2];
             }
 
             var k = 0;
