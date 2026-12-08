@@ -35,7 +35,7 @@ public class Gf256 : IGf256
         return result;
     }
 
-    public byte Interpolate(byte[][] points)
+    public static byte Interpolate(byte[][] points)
     {
         byte y = 0;
 
