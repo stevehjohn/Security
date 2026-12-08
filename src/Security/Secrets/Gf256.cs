@@ -42,6 +42,7 @@ public class Gf256 : IGf256
         for (var i = 0; i < points.Length; i++)
         {
             var aX = points[i][0];
+            
             var aY = points[i][1];
 
             byte li = 1;
