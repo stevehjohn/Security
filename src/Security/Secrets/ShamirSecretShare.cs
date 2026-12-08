@@ -45,7 +45,7 @@ public class ShamirSecretShare : IShamirSecretShare
 
             _rng.GetBytes(value);
 
-            // Note, this is to make the output look more random, but limits parts to 16
+            // Note, this is to make the output look more random, but limits parts to 15
             value[0] = (byte) ((value[0] & 0xF0) + i + 1);
             Array.Copy(values[i], 0, value, 1, length);
 
