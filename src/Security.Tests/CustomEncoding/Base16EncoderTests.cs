@@ -38,7 +38,7 @@ public class Base16EncoderTests
     [TestCase(new byte[] { 128 }, "MA")]
     public void GetString_encodes_bytes_correctly(byte[] input, string expected)
     {
-        Assert.That(_encoder.GetString(input).ToUpper(), Is.EqualTo(expected));
+        Assert.That(_encoder.GetString(input).ToUpperInvariant(), Is.EqualTo(expected));
     }
 
     [TestCase("AC", new byte[] { 1 })]

@@ -28,7 +28,7 @@ public class Base16Encoder : IEncoder
 
             if (rng.Next(2) == 0)
             {
-                c = char.ToLower(c);
+                c = char.ToLower(c, CultureInfo.InvariantCulture);
             }
                 
             result.Append(c);
