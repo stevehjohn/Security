@@ -78,20 +78,7 @@ public class Gf256 : IGf256
     {
         return Multiply(a, Exp[255 - Log[b]]);
     }
-
-    private static int Degree(byte[] polynomial)
-    {
-        for (var i = polynomial.Length - 1; i > 0; i--)
-        {
-            if (polynomial[i] != 0)
-            {
-                return i;
-            }
-        }
-
-        return 0;
-    }
-
+    
     private static readonly byte[] Log =
     [
         0xff, 0x00, 0x19, 0x01, 0x32, 0x02, 0x1a, 0xc6, 0x4b, 0xc7, 0x1b, 0x68, 0x33, 0xee, 0xdf, 0x03,
