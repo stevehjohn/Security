@@ -35,33 +35,6 @@ public class Gf256 : IGf256
         return result;
     }
 
-    public static byte Interpolate(byte[][] points)
-    {
-        byte y = 0;
-
-        for (var i = 0; i < points.Length; i++)
-        {
-            var aX = points[i][0];
-            
-            var aY = points[i][1];
-
-            byte li = 1;
-            for (var j = 0; j < points.Length; j++)
-            {
-                var bX = points[j][0];
-
-                if (i != j)
-                {
-                    li = Multiply(li, Divide(Add(0, bX), Add(aX, bX)));
-                }
-            }
-
-            y = Add(y, Multiply(li, aY));
-        }
-
-        return y;
-    }
-
     public byte[] GetWeights(byte[] xs)
     {
         var weights = new byte[xs.Length];
