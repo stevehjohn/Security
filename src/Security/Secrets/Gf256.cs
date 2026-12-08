@@ -16,7 +16,7 @@ public class Gf256 : IGf256
         var polynomial = new byte[degree + 1];
 
         _rng.GetBytes(polynomial);
-        
+
         polynomial[0] = input;
 
         return polynomial;
@@ -38,7 +38,8 @@ public class Gf256 : IGf256
     {
         byte y = 0;
 
-        for (var i = 0; i < points.Length; i++) {
+        for (var i = 0; i < points.Length; i++)
+        {
             var aX = points[i][0];
             var aY = points[i][1];
 
@@ -57,6 +58,42 @@ public class Gf256 : IGf256
         }
 
         return y;
+    }
+
+    public byte[] GetWeights(byte[] xs)
+    {
+        var weights = new byte[xs.Length];
+
+        for (var i = 0; i < xs.Length; i++)
+        {
+            byte weight = 1;
+
+            for (var j = 0; j < xs.Length; j++)
+            {
+                if (i != j)
+                {
+                    weight = Multiply(
+                        weight,
+                        Divide(xs[j], Add(xs[i], xs[j])));
+                }
+            }
+
+            weights[i] = weight;
+        }
+
+        return weights;
+    }
+
+    public byte Interpolate(byte[] weights, byte[] ys)
+    {
+        byte result = 0;
+
+        for (var i = 0; i < weights.Length; i++)
+        {
+            result = Add(result, Multiply(weights[i], ys[i]));
+        }
+
+        return result;
     }
 
     private static byte Add(byte a, byte b)
@@ -78,7 +115,7 @@ public class Gf256 : IGf256
     {
         return Multiply(a, Exp[255 - Log[b]]);
     }
-    
+
     private static readonly byte[] Log =
     [
         0xff, 0x00, 0x19, 0x01, 0x32, 0x02, 0x1a, 0xc6, 0x4b, 0xc7, 0x1b, 0x68, 0x33, 0xee, 0xdf, 0x03,

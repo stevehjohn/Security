@@ -7,4 +7,8 @@ public interface IGf256
     byte Evaluate(byte[] polynomial, byte part);
 
     byte Interpolate(byte[][] points);
+    
+    byte[] GetWeights(byte[] xs);
+
+    byte Interpolate(byte[] weights, byte[] ys);
 }

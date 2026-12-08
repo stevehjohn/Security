@@ -61,32 +61,56 @@ public class ShamirSecretShare : IShamirSecretShare
     public byte[] Join(IEnumerable<byte[]> parts)
     {
         var shares = parts.ToArray();
-
-        var partCount = shares.Length;
         
+        var partCount = shares.Length;
+
+        if (partCount is < 1 or > 15)
+        {
+            throw new ArgumentException("Invalid share count.", nameof(parts));
+        }
+
         var length = shares[0].Length - 1;
 
-        var secret = new byte[length];
+        var xs = new byte[partCount];
         
-        var points = new byte[partCount][];
+        var ys = new byte[partCount];
+
+        var seen = 0;
 
         for (var j = 0; j < partCount; j++)
         {
-            points[j] = new byte[2];
+            if (shares[j].Length == 0 || shares[j].Length != length + 1)
+            {
+                throw new ArgumentException("Invalid share length.", nameof(parts));
+            }
+
+            var x = (byte)(shares[j][0] & 0x0F);
             
-            points[j][0] = (byte)(shares[j][0] & 0x0F);
+            var mask = 1 << x;
+
+            if (x == 0 || (seen & mask) != 0)
+            {
+                throw new ArgumentException("Invalid share identifier.", nameof(parts));
+            }
+
+            seen |= mask;
+            
+            xs[j] = x;
         }
+
+        var weights = _gf256.GetWeights(xs);
+        
+        var secret = new byte[length];
 
         for (var i = 0; i < length; i++)
         {
             for (var j = 0; j < partCount; j++)
             {
-                points[j][1] = shares[j][i + 1];
+                ys[j] = shares[j][i + 1];
             }
 
-            secret[i] = _gf256.Interpolate(points);
+            secret[i] = _gf256.Interpolate(weights, ys);
         }
 
         return secret;
-    }
-}
+    }}
