@@ -1,4 +1,5 @@
-﻿using Security.Random;
+﻿using System;
+using Security.Random;
 
 namespace Security.Secrets;
 
@@ -72,9 +73,7 @@ public class Gf256 : IGf256
             {
                 if (i != j)
                 {
-                    weight = Multiply(
-                        weight,
-                        Divide(xs[j], Add(xs[i], xs[j])));
+                    weight = Multiply(weight, Divide(xs[j], Add(xs[i], xs[j])));
                 }
             }
 
@@ -113,9 +112,13 @@ public class Gf256 : IGf256
 
     private static byte Divide(byte a, byte b)
     {
+        if (b == 0)
+        {
+            throw new DivideByZeroException();
+        }
+
         return Multiply(a, Exp[255 - Log[b]]);
     }
-
     private static readonly byte[] Log =
     [
         0xff, 0x00, 0x19, 0x01, 0x32, 0x02, 0x1a, 0xc6, 0x4b, 0xc7, 0x1b, 0x68, 0x33, 0xee, 0xdf, 0x03,
