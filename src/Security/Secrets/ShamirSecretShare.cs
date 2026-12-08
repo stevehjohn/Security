@@ -20,13 +20,31 @@ public class ShamirSecretShare : IShamirSecretShare
 
     public IEnumerable<byte[]> Split(byte[] secret, int parts, int minimum)
     {
-        var values = new byte[parts][];
+        ArgumentNullException.ThrowIfNull(secret);
+
+        if (parts is < 1 or > 15)
+        {
+            throw new ArgumentOutOfRangeException(nameof(parts));
+        }
+
+        if (minimum < 1 || minimum > parts)
+        {
+            throw new ArgumentOutOfRangeException(nameof(minimum));
+        }
 
         var length = secret.Length;
+        
+        var shares = new byte[parts][];
+        
+        var header = new byte[1];
 
-        for (var i = 0; i < parts; i++)
+        for (var j = 0; j < parts; j++)
         {
-            values[i] = new byte[length];
+            shares[j] = new byte[length + 1];
+
+            _rng.GetBytes(header);
+
+            shares[j][0] = (byte)((header[0] & 0xF0) | (j + 1));
         }
 
         for (var i = 0; i < length; i++)
@@ -35,27 +53,11 @@ public class ShamirSecretShare : IShamirSecretShare
 
             for (var j = 0; j < parts; j++)
             {
-                values[j][i] = _gf256.Evaluate(polynomial, (byte) (j + 1));
+                shares[j][i + 1] = _gf256.Evaluate(polynomial, (byte)(j + 1));
             }
         }
 
-        var result = new List<byte[]>();
-
-        for (var i = 0; i < parts; i++)
-        {
-            var value = new byte[length + 1];
-
-            _rng.GetBytes(value);
-
-            // Note, this is to make the output look more random, but limits parts to 15
-            value[0] = (byte) ((value[0] & 0xF0) + i + 1);
-            
-            Array.Copy(values[i], 0, value, 1, length);
-
-            result.Add(value);
-        }
-
-        return result;
+        return shares;
     }
 
     public byte[] Join(IEnumerable<byte[]> parts)
