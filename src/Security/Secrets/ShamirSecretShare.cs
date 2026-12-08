@@ -8,11 +8,13 @@ namespace Security.Secrets;
 public class ShamirSecretShare : IShamirSecretShare
 {
     private readonly IGf256 _gf256;
+    
     private readonly IRng _rng;
 
     public ShamirSecretShare(IGf256 gf256, IRng rng)
     {
         _gf256 = gf256;
+        
         _rng = rng;
     }
 
@@ -47,6 +49,7 @@ public class ShamirSecretShare : IShamirSecretShare
 
             // Note, this is to make the output look more random, but limits parts to 15
             value[0] = (byte) ((value[0] & 0xF0) + i + 1);
+            
             Array.Copy(values[i], 0, value, 1, length);
 
             result.Add(value);
@@ -62,12 +65,14 @@ public class ShamirSecretShare : IShamirSecretShare
         foreach (var part in parts)
         {
             var value = new byte[part.Length - 1];
+            
             Array.Copy(part, 1, value, 0, part.Length - 1);
 
             partsDictionary.Add(part[0] & 0x0F, value);
         }
 
         var partCount = partsDictionary.Count;
+        
         var length = partsDictionary.First().Value.Length;
 
         var secret = new byte[length];
@@ -85,7 +90,9 @@ public class ShamirSecretShare : IShamirSecretShare
             foreach (var part in partsDictionary)
             {
                 points[k][0] = (byte) part.Key;
+                
                 points[k][1] = part.Value[i];
+                
                 k++;
             }
 
