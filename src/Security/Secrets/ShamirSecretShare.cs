@@ -60,41 +60,28 @@ public class ShamirSecretShare : IShamirSecretShare
 
     public byte[] Join(IEnumerable<byte[]> parts)
     {
-        var partsDictionary = new Dictionary<int, byte[]>();
+        var shares = parts.ToArray();
 
-        foreach (var part in parts)
-        {
-            var value = new byte[part.Length - 1];
-            
-            Array.Copy(part, 1, value, 0, part.Length - 1);
-
-            partsDictionary.Add(part[0] & 0x0F, value);
-        }
-
-        var partCount = partsDictionary.Count;
+        var partCount = shares.Length;
         
-        var length = partsDictionary.First().Value.Length;
+        var length = shares[0].Length - 1;
 
         var secret = new byte[length];
+        
+        var points = new byte[partCount][];
 
-        for (var i = 0; i < secret.Length; i++)
+        for (var j = 0; j < partCount; j++)
         {
-            var points = new byte[partCount][];
+            points[j] = new byte[2];
+            
+            points[j][0] = (byte)(shares[j][0] & 0x0F);
+        }
 
+        for (var i = 0; i < length; i++)
+        {
             for (var j = 0; j < partCount; j++)
             {
-                points[j] = new byte[2];
-            }
-
-            var k = 0;
-            
-            foreach (var part in partsDictionary)
-            {
-                points[k][0] = (byte) part.Key;
-                
-                points[k][1] = part.Value[i];
-                
-                k++;
+                points[j][1] = shares[j][i + 1];
             }
 
             secret[i] = _gf256.Interpolate(points);
