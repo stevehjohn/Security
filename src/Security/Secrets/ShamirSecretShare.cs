@@ -87,6 +87,7 @@ public class ShamirSecretShare : IShamirSecretShare
             }
 
             var k = 0;
+            
             foreach (var part in partsDictionary)
             {
                 points[k][0] = (byte) part.Key;
