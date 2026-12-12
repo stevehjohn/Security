@@ -8,7 +8,47 @@ namespace Security.Crypto;
 
 public class SymmetricCipher : ISymmetricCipher
 {
+    [Obsolete("Use the overload that automatically generates a secure IV.")]
     public byte[] Encrypt(byte[] secret, byte[] key, byte[] iv, byte[] associatedData = null)
+    {
+        return EncryptInternal(secret, key, iv, associatedData);
+    }
+
+
+    [Obsolete("Use the overload that automatically generates a secure IV.")]
+    public byte[] Decrypt(byte[] cipherText, byte[] key, byte[] iv, byte[] associatedData = null)
+    {
+        return DecryptInternal(cipherText, key, iv, associatedData);
+    }
+
+    public byte[] Encrypt(byte[] secret, byte[] key)
+    {
+        var iv = RandomNumberGenerator.GetBytes(12);
+
+        var cipherText = EncryptInternal(secret, key, iv);
+
+        var result = new byte[iv.Length + cipherText.Length];
+
+        iv.CopyTo(result, 0);
+
+        cipherText.CopyTo(result, iv.Length);
+
+        return result;
+    }
+
+    public byte[] Decrypt(byte[] cipherText, byte[] key)
+    {
+        if (cipherText.Length < 28)
+        {
+            throw new ArgumentException("Invalid ciphertext.", nameof(cipherText));
+        }
+
+        var iv = cipherText[..12];
+
+        return DecryptInternal(cipherText[12..], key, iv);
+    }
+
+    private byte[] EncryptInternal(byte[] secret, byte[] key, byte[] iv, byte[] associatedData = null)
     {
         var cipherParameters = associatedData == null
             ? new AeadParameters(new KeyParameter(key), 128, iv)
@@ -27,7 +67,8 @@ public class SymmetricCipher : ISymmetricCipher
         return cipherText;
     }
 
-    public byte[] Decrypt(byte[] cipherText, byte[] key, byte[] iv, byte[] associatedData = null)
+
+    private byte[] DecryptInternal(byte[] cipherText, byte[] key, byte[] iv, byte[] associatedData = null)
     {
         var cipherParameters = associatedData == null
             ? new AeadParameters(new KeyParameter(key), 128, iv)
@@ -44,32 +85,5 @@ public class SymmetricCipher : ISymmetricCipher
         cipher.DoFinal(plainText, len);
 
         return plainText;
-    }
-
-    public byte[] Encrypt(byte[] secret, byte[] key)
-    {
-        var iv = RandomNumberGenerator.GetBytes(12);
-
-        var cipherText = Encrypt(secret, key, iv);
-
-        var result = new byte[iv.Length + cipherText.Length];
-
-        iv.CopyTo(result, 0);
-        
-        cipherText.CopyTo(result, iv.Length);
-
-        return result;
-    }
-
-    public byte[] Decrypt(byte[] cipherText, byte[] key)
-    {
-        if (cipherText.Length < 28)
-        {
-            throw new ArgumentException("Invalid ciphertext.", nameof(cipherText));
-        }
-
-        var iv = cipherText[..12];
-
-        return Decrypt(cipherText[12..], key, iv);
     }
 }
