@@ -42,15 +42,11 @@ public static class EntryPoint
     {
         var key = Convert.FromBase64String(options.Key);
 
-        var iv = Convert.FromBase64String(options.Iv);
-
-        var salt = Convert.FromBase64String(options.Salt);
-
         var data = Convert.FromBase64String(options.Data);
 
         var cipher = new SymmetricCipher();
 
-        var encrypted = cipher.Encrypt(data, key, iv, salt);
+        var encrypted = cipher.Encrypt(data, key);
             
         Output($"\n  Encrypted data: {Convert.ToBase64String(encrypted)}\n");
 
@@ -61,15 +57,11 @@ public static class EntryPoint
     {
         var key = Convert.FromBase64String(options.Key);
 
-        var iv = Convert.FromBase64String(options.Iv);
-
-        var salt = Convert.FromBase64String(options.Salt);
-
         var secret = Convert.FromBase64String(options.Data);
 
         var cipher = new SymmetricCipher();
 
-        var encrypted = cipher.Decrypt(secret, key, iv, salt);
+        var encrypted = cipher.Decrypt(secret, key);
             
         Output($"\n  Decrypted data: {Convert.ToBase64String(encrypted)}\n");
 

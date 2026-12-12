@@ -15,7 +15,7 @@ public class SymmetricCipher : ISymmetricCipher
     }
 
 
-    [Obsolete("Use the overload that automatically generates a secure IV.")]
+    [Obsolete("Use the overload that extracts the embedded IV.")]
     public byte[] Decrypt(byte[] cipherText, byte[] key, byte[] iv, byte[] associatedData = null)
     {
         return DecryptInternal(cipherText, key, iv, associatedData);
@@ -48,7 +48,7 @@ public class SymmetricCipher : ISymmetricCipher
         return DecryptInternal(cipherText[12..], key, iv);
     }
 
-    private byte[] EncryptInternal(byte[] secret, byte[] key, byte[] iv, byte[] associatedData = null)
+    private static byte[] EncryptInternal(byte[] secret, byte[] key, byte[] iv, byte[] associatedData = null)
     {
         var cipherParameters = associatedData == null
             ? new AeadParameters(new KeyParameter(key), 128, iv)
@@ -68,7 +68,7 @@ public class SymmetricCipher : ISymmetricCipher
     }
 
 
-    private byte[] DecryptInternal(byte[] cipherText, byte[] key, byte[] iv, byte[] associatedData = null)
+    private static byte[] DecryptInternal(byte[] cipherText, byte[] key, byte[] iv, byte[] associatedData = null)
     {
         var cipherParameters = associatedData == null
             ? new AeadParameters(new KeyParameter(key), 128, iv)
